@@ -180,6 +180,9 @@ integración UCI.
 
 ## Próximos pasos
 
+La estrategia propuesta para refinar la búsqueda iterativa y medir sus mejoras se describe en
+[Plan de mejora de la búsqueda](docs/plan-mejora-busqueda-1.4.0.md).
+
 1. Afinar la evaluación posicional con posiciones adicionales y mediciones de calidad.
 2. Evaluar la calidad de juego de los libros de aperturas que se utilicen.
 
