@@ -16,9 +16,11 @@ para evaluar, no compromisos de inclusión en esa versión.
   ordenar la raíz de la siguiente iteración.
 - Alfa-beta dispone de quiescence, ordenación táctica y una tabla de transposiciones compartida
   entre las iteraciones de una búsqueda.
-- La tabla almacena puntuaciones y cotas, pero no la mejor jugada. Solo reutiliza entradas con
-  la misma profundidad restante y distancia desde la raíz. El hash incluye el contador de
-  medias jugadas y una huella del historial relevante para la repetición.
+- La tabla almacena puntuaciones, cotas y la mejor jugada. Solo reutiliza puntuaciones con la
+  misma profundidad restante y distancia desde la raíz; usa la mejor jugada para ordenar primero
+  los nodos interiores después de verificarla contra las jugadas legales de la posición actual.
+  El hash incluye el contador de medias jugadas y una huella del historial relevante para la
+  repetición.
 - La ordenación prioriza promociones, capturas y jaques, pero no clasifica las capturas por
   calidad ni aprende de cortes anteriores en jugadas tranquilas.
 - La evaluación incluye material y criterios posicionales básicos. No evalúa explícitamente
@@ -40,16 +42,17 @@ para evaluar, no compromisos de inclusión en esa versión.
 
 ### 1. Línea base e instrumentación
 
-Ampliar el benchmark existente con profundidad completada, nodos por iteración, proporción de
-nodos de quiescence, aciertos y cortes de la tabla de transposiciones y frecuencia de cortes con
-la primera jugada. Medir también tiempo y nodos por segundo para detectar costes adicionales.
+El benchmark existente informa de profundidad completada, nodos por iteración, nodos de
+quiescence, consultas, aciertos y cortes de la tabla de transposiciones, usos de su mejor jugada,
+almacenamientos y frecuencia de cortes con la primera jugada. Mide también tiempo y nodos por
+segundo para detectar costes adicionales.
 
 Complementar las mediciones con:
 
-- Un conjunto reproducible de posiciones tácticas, defensivas, estratégicas y de finales, con
-  resultados esperados o jugadas aceptables documentadas.
-- Partidas por parejas contra la versión base, con las mismas aperturas y colores invertidos,
-  controles de tiempo iguales y configuración conocida.
+- [x] Un conjunto reproducible de posiciones tácticas, defensivas, estratégicas y de finales, con
+  FEN y jugadas aceptables documentadas (`SearchPositionSuite`).
+- [x] Partidas por parejas contra el comportamiento base 1.3.0, con la misma apertura y colores
+  invertidos, profundidad fija igual y configuración conocida (`SearchMatchBenchmark`).
 - Comparaciones adicionales contra oponentes externos, incluidas versiones más fuertes de Maia
   u otros motores, sin tratar una partida individual como evidencia concluyente.
 
@@ -57,11 +60,16 @@ Registrar versiones, opciones, apertura, configuración de libro y tablebases, h
 de tiempo y resultados. Usar suficientes partidas para estimar la incertidumbre; si el resultado
 no es concluyente, ampliar la muestra antes de aceptar o descartar una mejora.
 
+El benchmark de partidas es determinista y por profundidad fija; el orden de jugadas se compara
+aisladamente con el resto de opciones iguales. La suite y el runner registran las posiciones,
+jugadas y configuración, pero los resultados de una muestra corta son solo una comprobación
+funcional, no una estimación de fuerza.
+
 ### 2. Ordenación de jugadas
 
-Guardar la mejor jugada en la tabla de transposiciones y probarla primero también en los nodos
-interiores, incluso cuando la entrada no pueda reutilizarse para devolver su puntuación.
-Verificar que esa jugada es legal en la posición actual.
+La mejor jugada guardada en la tabla ya se prueba primero en nodos interiores —también cuando la
+entrada no tiene la profundidad adecuada para reutilizar su puntuación— y se comprueba su
+legalidad antes de usarla.
 
 Después, evaluar por separado:
 
@@ -119,7 +127,8 @@ sola la corrección de una evaluación deficiente.
 
 ## Primer incremento recomendado
 
-Empezar por la instrumentación y la jugada de transposición en nodos interiores. Es un cambio
-acotado que permite medir el aprovechamiento de la tabla y prepara la ordenación necesaria para
-PVS. Aceptar cada incremento según su corrección, su coste y los resultados de la comparación,
-no únicamente por alcanzar una profundidad mayor.
+La instrumentación, la jugada de transposición en nodos interiores, la suite reproducible y el
+runner de partidas por parejas ya están implementados. El siguiente paso es ejecutar una muestra
+mayor y, después, ampliar las posiciones o comparar contra oponentes externos. Aceptar cada
+incremento según su corrección, su coste y los resultados de la comparación, no únicamente por
+alcanzar una profundidad mayor.

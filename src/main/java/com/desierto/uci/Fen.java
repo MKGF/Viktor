@@ -12,11 +12,11 @@ import com.desierto.domain.pieces.Pawn;
 import com.desierto.domain.pieces.Queen;
 import com.desierto.domain.pieces.Rook;
 
-final class Fen {
+public final class Fen {
   private Fen() {
   }
 
-  static Board parse(String fen) {
+  public static Board parse(String fen) {
     String[] fields = fen.trim().split("\\s+");
     if (fields.length != 6) {
       throw new IllegalArgumentException("FEN must contain six fields");

@@ -13,25 +13,36 @@ import java.util.Optional;
  */
 public record SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes,
                            Optional<DrawClaim> drawClaim, SearchTrace trace, boolean fromBook,
-                           Optional<TablebaseOutcome> tablebaseOutcome) {
+                           Optional<TablebaseOutcome> tablebaseOutcome, SearchStatistics statistics) {
+
+  public SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes,
+      Optional<DrawClaim> drawClaim, SearchTrace trace, boolean fromBook,
+      Optional<TablebaseOutcome> tablebaseOutcome) {
+    this(bestMove, perspective, score, depth, nodes, drawClaim, trace, fromBook, tablebaseOutcome,
+        SearchStatistics.EMPTY);
+  }
 
   public SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes,
       Optional<DrawClaim> drawClaim, SearchTrace trace, boolean fromBook) {
-    this(bestMove, perspective, score, depth, nodes, drawClaim, trace, fromBook, Optional.empty());
+    this(bestMove, perspective, score, depth, nodes, drawClaim, trace, fromBook, Optional.empty(),
+        SearchStatistics.EMPTY);
   }
 
   public SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes,
       Optional<DrawClaim> drawClaim, SearchTrace trace) {
-    this(bestMove, perspective, score, depth, nodes, drawClaim, trace, false);
+    this(bestMove, perspective, score, depth, nodes, drawClaim, trace, false, Optional.empty(),
+        SearchStatistics.EMPTY);
   }
 
   public SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes) {
-    this(bestMove, perspective, score, depth, nodes, Optional.empty(), SearchTrace.EMPTY);
+    this(bestMove, perspective, score, depth, nodes, Optional.empty(), SearchTrace.EMPTY, false,
+        Optional.empty(), SearchStatistics.EMPTY);
   }
 
   public SearchResult(Optional<Move> bestMove, Color perspective, int score, int depth, long nodes,
       Optional<DrawClaim> drawClaim) {
-    this(bestMove, perspective, score, depth, nodes, drawClaim, SearchTrace.EMPTY);
+    this(bestMove, perspective, score, depth, nodes, drawClaim, SearchTrace.EMPTY, false,
+        Optional.empty(), SearchStatistics.EMPTY);
   }
 
   public SearchResult {
@@ -40,6 +51,7 @@ public record SearchResult(Optional<Move> bestMove, Color perspective, int score
     Objects.requireNonNull(drawClaim, "drawClaim must not be null");
     Objects.requireNonNull(trace, "trace must not be null");
     Objects.requireNonNull(tablebaseOutcome, "tablebaseOutcome must not be null");
+    Objects.requireNonNull(statistics, "statistics must not be null");
     if (drawClaim.isPresent() && (bestMove.isPresent() || score != 0)) {
       throw new IllegalArgumentException("A draw claim must have no best move and a zero score");
     }

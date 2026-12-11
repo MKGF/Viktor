@@ -109,7 +109,8 @@ public final class IterativeDeepeningSearch implements SearchAlgorithm {
           throw new SearchTimeoutException();
         }
         return new SearchResult(completed.bestMove(), completed.perspective(), completed.score(),
-            completed.depth(), context.nodes(), completed.drawClaim(), completed.trace());
+            completed.depth(), context.nodes(), completed.drawClaim(), completed.trace(), false,
+            Optional.empty(), context.statistics());
       }
       onIteration.accept(completed);
       if ((completed.bestMove().isEmpty() && completed.drawClaim().isEmpty())
