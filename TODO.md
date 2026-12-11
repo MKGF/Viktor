@@ -190,13 +190,8 @@ integración UCI.
 
 ## Próximos pasos
 
-La estrategia propuesta para refinar la búsqueda iterativa y medir sus mejoras se describe en
-[Plan de mejora de la búsqueda](docs/plan-mejora-busqueda-1.4.0.md).
-
-1. Validar y preparar la entrega de la 1.4.0 con las mejoras ya implementadas: instrumentación,
-   ordenación por jugada de transposición y MVV-LVA, y herramientas de comparación.
-2. Después de la 1.4.0, ampliar las comparaciones y evaluar *killer moves* e *history heuristic*
-   por separado, junto con las demás investigaciones del plan.
+Tras la 1.4.0, ampliar las comparaciones de búsqueda y evaluar por separado *killer moves*,
+*history heuristic* y otras técnicas como SEE, PVS y búsqueda selectiva.
 
 Las mejoras de reglas, rendimiento y UCI pendientes anteriores siguen siendo opcionales y se
 abordarán cuando sean necesarias.
