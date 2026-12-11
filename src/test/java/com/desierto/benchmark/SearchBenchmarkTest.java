@@ -69,6 +69,10 @@ class SearchBenchmarkTest {
     String output = bytes.toString(StandardCharsets.UTF_8);
 
     assertTrue(output.contains("warmups=0 samples=1 fixed_depth=1 iterative_max_depth=1 time_limit_ms=100"));
+    assertTrue(output.contains("mode=timed quiescence=false transpositions=false sample=1 iteration=1"
+        + " iteration_nodes="));
+    assertTrue(output.contains(" qnodes="));
+    assertTrue(output.contains(" tt_move_uses="));
     for (String position : new String[] {"initial", "tactical", "endgame"}) {
       assertTrue(output.contains("position=" + position + " mode=generation sample=1"));
       for (boolean quiescence : new boolean[] {false, true}) {

@@ -11,7 +11,9 @@ import com.desierto.domain.LegalMove;
 import com.desierto.domain.Move;
 import com.desierto.domain.MoveGenerator;
 import com.desierto.domain.MoveType;
+import com.desierto.domain.pieces.Bishop;
 import com.desierto.domain.pieces.King;
+import com.desierto.domain.pieces.Knight;
 import com.desierto.domain.pieces.Pawn;
 import com.desierto.domain.pieces.Queen;
 import com.desierto.domain.pieces.Rook;
@@ -51,6 +53,48 @@ class TacticalMoveOrderingStrategyTest {
     assertEquals(MoveKey.from(quietMove), MoveKey.from(orderedMoves.getFirst().move()));
   }
 
+  @Test
+  void shouldOrderCapturesUsingMostValuableVictimAndLeastValuableAttacker() {
+    Board board = captureOrderingPosition();
+    List<LegalMove> legalMoves = moveGenerator.generateLegalMoveApplications(board, Color.WHITE);
+    Move pawnTakesQueen = findMove(legalMoves, Cell.E4, Cell.D5, MoveType.CAPTURE);
+    Move knightTakesQueen = findMove(legalMoves, Cell.C3, Cell.D5, MoveType.CAPTURE);
+    Move pawnTakesPawn = findMove(legalMoves, Cell.E4, Cell.F5, MoveType.CAPTURE);
+
+    List<LegalMove> orderedMoves = new TacticalMoveOrderingStrategy(true)
+        .order(board, legalMoves, Optional.empty());
+
+    assertTrue(indexOf(orderedMoves, pawnTakesQueen) < indexOf(orderedMoves, knightTakesQueen));
+    assertTrue(indexOf(orderedMoves, knightTakesQueen) < indexOf(orderedMoves, pawnTakesPawn));
+  }
+
+  @Test
+  void shouldPrioritizeVictimValueBeforeAttackerValueByDefault() {
+    Board board = BoardFactory.position()
+        .castlingRights(false, false, false, false)
+        .place(new King(Color.WHITE, Cell.H1), Cell.H1)
+        .place(new Queen(Color.WHITE, Cell.A1), Cell.A1)
+        .place(new Pawn(Color.WHITE, Cell.E4), Cell.E4)
+        .place(new Bishop(Color.BLACK, Cell.A5), Cell.A5)
+        .place(new Knight(Color.BLACK, Cell.F5), Cell.F5)
+        .place(new King(Color.BLACK, Cell.H8), Cell.H8)
+        .build();
+    List<LegalMove> moves = moveGenerator.generateLegalMoveApplications(board, Color.WHITE);
+    Move queenTakesBishop = findMove(moves, Cell.A1, Cell.A5, MoveType.CAPTURE);
+    Move pawnTakesKnight = findMove(moves, Cell.E4, Cell.F5, MoveType.CAPTURE);
+    List<LegalMove> input = List.of(
+        moves.stream().filter(move -> move.move().equals(pawnTakesKnight)).findFirst().orElseThrow(),
+        moves.stream().filter(move -> move.move().equals(queenTakesBishop)).findFirst().orElseThrow());
+
+    assertEquals(queenTakesBishop, strategy.order(board, input, Optional.empty()).getFirst().move());
+    assertEquals(pawnTakesKnight,
+        new TacticalMoveOrderingStrategy(false).order(board, input, Optional.empty())
+            .getFirst().move());
+    assertEquals(pawnTakesKnight,
+        strategy.order(board, input, Optional.of(MoveKey.from(pawnTakesKnight)))
+            .getFirst().move());
+  }
+
   private Board orderingPosition() {
     return BoardFactory.position()
         .castlingRights(false, false, false, false)
@@ -59,6 +103,20 @@ class TacticalMoveOrderingStrategyTest {
         .place(new Queen(Color.WHITE, Cell.D1), Cell.D1)
         .place(new Pawn(Color.WHITE, Cell.E7), Cell.E7)
         .place(new Pawn(Color.BLACK, Cell.A4), Cell.A4)
+        .place(new King(Color.BLACK, Cell.H8), Cell.H8)
+        .build();
+  }
+
+  private Board captureOrderingPosition() {
+    return BoardFactory.position()
+        .castlingRights(false, false, false, false)
+        .place(new King(Color.WHITE, Cell.E1), Cell.E1)
+        .place(new Rook(Color.WHITE, Cell.A1), Cell.A1)
+        .place(new Pawn(Color.WHITE, Cell.E4), Cell.E4)
+        .place(new Knight(Color.WHITE, Cell.C3), Cell.C3)
+        .place(new Pawn(Color.BLACK, Cell.A4), Cell.A4)
+        .place(new Queen(Color.BLACK, Cell.D5), Cell.D5)
+        .place(new Pawn(Color.BLACK, Cell.F5), Cell.F5)
         .place(new King(Color.BLACK, Cell.H8), Cell.H8)
         .build();
   }

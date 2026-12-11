@@ -14,6 +14,7 @@ import com.desierto.search.AlphaBetaSearch;
 import com.desierto.search.IterativeDeepeningSearch;
 import com.desierto.search.SearchLimits;
 import com.desierto.search.SearchResult;
+import com.desierto.search.SearchStatistics;
 import com.desierto.search.SearchTimeoutException;
 import java.io.PrintStream;
 import java.lang.management.ManagementFactory;
@@ -24,6 +25,7 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class SearchBenchmark {
@@ -59,8 +61,21 @@ public final class SearchBenchmark {
               board -> fixed.findBestMove(board, new SearchLimits(config.fixedDepth())));
           IterativeDeepeningSearch iterative = new IterativeDeepeningSearch(quiescence, transpositions);
           measureSearch(position, config, out, "timed", quiescence, transpositions,
-              board -> iterative.findBestMove(board, new SearchLimits(config.iterativeDepth()),
-                  Duration.ofMillis(config.timeLimitMillis())));
+              new SearchOperation() {
+                @Override
+                public SearchResult search(Board board) {
+                  return iterative.findBestMove(board, new SearchLimits(config.iterativeDepth()),
+                      Duration.ofMillis(config.timeLimitMillis()));
+                }
+
+                @Override
+                public SearchResult search(Board board, Consumer<SearchResult> onIteration) {
+                  long start = System.nanoTime();
+                  long limitNanos = Duration.ofMillis(config.timeLimitMillis()).toNanos();
+                  return iterative.findBestMove(board, new SearchLimits(config.iterativeDepth()),
+                      () -> System.nanoTime() - start >= limitNanos, onIteration);
+                }
+              });
         }
       }
     }
@@ -108,13 +123,31 @@ public final class SearchBenchmark {
   static void measureSearch(Position position, Config config, PrintStream out, String mode,
       boolean quiescence, boolean transpositions, SearchOperation operation) {
     for (int i = 0; i < config.warmups(); i++) {
-      execute(position.board().get(), operation);
+      operation.search(position.board().get());
     }
     List<Double> elapsed = new ArrayList<>();
     List<Double> nodesPerSecond = new ArrayList<>();
     int timeouts = 0;
     for (int i = 0; i < config.samples(); i++) {
-      Measurement measurement = execute(position.board().get(), operation);
+      long[] previousNodes = {0};
+      SearchStatistics[] previousStatistics = {SearchStatistics.EMPTY};
+      int sampleNumber = i + 1;
+      Measurement measurement = execute(position.board().get(), operation, result -> {
+        long iterationNodes = result.nodes() - previousNodes[0];
+        SearchStatistics iterationStatistics = result.statistics().minus(previousStatistics[0]);
+        out.printf(Locale.ROOT, "position=%s mode=%s quiescence=%s transpositions=%s sample=%d"
+                + " iteration=%d iteration_nodes=%d qnodes=%d tt_probes=%d tt_hits=%d"
+                + " tt_score_hits=%d tt_cutoffs=%d tt_move_uses=%d tt_stores=%d"
+                + " beta_cutoffs=%d first_move_cutoffs=%d%n",
+            position.name(), mode, quiescence, transpositions, sampleNumber, result.depth(),
+            iterationNodes, iterationStatistics.quiescenceNodes(),
+            iterationStatistics.transpositionProbes(), iterationStatistics.transpositionHits(),
+            iterationStatistics.transpositionScoreHits(), iterationStatistics.transpositionCutoffs(),
+            iterationStatistics.transpositionMoveUses(), iterationStatistics.transpositionStores(),
+            iterationStatistics.betaCutoffs(), iterationStatistics.firstMoveCutoffs());
+        previousNodes[0] = result.nodes();
+        previousStatistics[0] = result.statistics();
+      });
       if (measurement.result().isEmpty()) {
         timeouts++;
         out.printf(Locale.ROOT, "position=%s mode=%s quiescence=%s transpositions=%s sample=%d"
@@ -129,9 +162,16 @@ public final class SearchBenchmark {
       elapsed.add(millis);
       nodesPerSecond.add(nps);
       out.printf(Locale.ROOT, "position=%s mode=%s quiescence=%s transpositions=%s sample=%d status=result"
-              + " elapsed_ms=%.3f depth=%d nodes=%d nps=%.0f score_cp=%d move=%s%n",
+              + " elapsed_ms=%.3f depth=%d nodes=%d nps=%.0f score_cp=%d move=%s"
+              + " qnodes=%d tt_probes=%d tt_hits=%d tt_score_hits=%d tt_cutoffs=%d"
+              + " tt_move_uses=%d tt_stores=%d beta_cutoffs=%d first_move_cutoffs=%d%n",
           position.name(), mode, quiescence, transpositions, i + 1, millis, result.depth(), result.nodes(), nps,
-          result.score(), result.bestMove().map(SearchBenchmark::formatMove).orElse("none"));
+          result.score(), result.bestMove().map(SearchBenchmark::formatMove).orElse("none"),
+          result.statistics().quiescenceNodes(), result.statistics().transpositionProbes(),
+          result.statistics().transpositionHits(), result.statistics().transpositionScoreHits(),
+          result.statistics().transpositionCutoffs(), result.statistics().transpositionMoveUses(),
+          result.statistics().transpositionStores(), result.statistics().betaCutoffs(),
+          result.statistics().firstMoveCutoffs());
     }
     if (elapsed.isEmpty()) {
       out.printf("position=%s mode=%s quiescence=%s transpositions=%s results=0 timeouts=%d%n",
@@ -145,10 +185,11 @@ public final class SearchBenchmark {
     }
   }
 
-  private static Measurement execute(Board board, SearchOperation operation) {
+  private static Measurement execute(Board board, SearchOperation operation,
+      Consumer<SearchResult> onIteration) {
     long start = System.nanoTime();
     try {
-      SearchResult result = operation.search(board);
+      SearchResult result = operation.search(board, onIteration);
       return new Measurement(Optional.of(result), System.nanoTime() - start);
     } catch (SearchTimeoutException ex) {
       return new Measurement(Optional.empty(), System.nanoTime() - start);
@@ -203,5 +244,9 @@ public final class SearchBenchmark {
   @FunctionalInterface
   interface SearchOperation {
     SearchResult search(Board board);
+
+    default SearchResult search(Board board, Consumer<SearchResult> onIteration) {
+      return search(board);
+    }
   }
 }

@@ -12,12 +12,31 @@ import com.desierto.domain.Move;
 import com.desierto.domain.pieces.King;
 import com.desierto.domain.pieces.Queen;
 import com.desierto.domain.pieces.Rook;
+import com.desierto.uci.Fen;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 class AlphaBetaSearchTest {
+
+  @Test
+  void shouldEnableMvvLvaByDefaultInFixedAndIterativeSearch() {
+    Board board = Fen.parse(
+        "r1bqkbnr/1ppp1ppp/p1n5/1B2p3/4P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 2 4");
+    SearchLimits limits = new SearchLimits(3);
+    AlphaBetaSearch explicit = new AlphaBetaSearch(true, true, true, true);
+    SearchResult expected = explicit.findBestMove(board, limits);
+
+    assertEquals(expected, new AlphaBetaSearch().findBestMove(board, limits));
+    assertEquals(expected, new AlphaBetaSearch(true, true, true).findBestMove(board, limits));
+    SearchResult iterativeExpected = new IterativeDeepeningSearch(explicit, System::nanoTime)
+        .findBestMove(board, limits);
+    assertEquals(iterativeExpected, new IterativeDeepeningSearch().findBestMove(board, limits));
+    SearchResult disabled = new AlphaBetaSearch(true, true, true, false).findBestMove(board, limits);
+    assertEquals(expected.score(), disabled.score());
+    assertTrue(expected.nodes() != disabled.nodes());
+  }
 
   @Test
   void shouldMatchMinimaxWhileExploringFewerNodes() {

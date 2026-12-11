@@ -186,7 +186,7 @@ tablebase set is incomplete; the resulting engine still starts and falls back to
 It does not download the resources. Copying them into an application directory does **not**
 grant redistribution rights: check their terms before sharing that directory.
 
-The executable is `target\ViktorUCI-1.3.0\ViktorUCI-1.3.0.exe` for version 1.3.0. The
+The executable is `target\ViktorUCI-1.4.0\ViktorUCI-1.4.0.exe` for version 1.4.0. The
 script takes the version from `pom.xml`, so different versions can be kept side by side.
 Keep the entire versioned directory together: it includes the Java runtime needed to launch
 the engine. The script does not overwrite an existing directory for the same version; move
@@ -199,8 +199,8 @@ available separately.
 The packaged engine looks next to the executable, regardless of the GUI's working directory:
 
 ```text
-ViktorUCI-1.3.0\
-  ViktorUCI-1.3.0.exe
+ViktorUCI-1.4.0\
+  ViktorUCI-1.4.0.exe
   books\openings.bin
   tablebases\KPvK.rtbw
   tablebases\KPvK.rtbz
@@ -355,5 +355,5 @@ To keep an existing Windows build while generating an updated executable in a se
 .\build-uci.ps1 -Destination target\uci-diagnostics
 ```
 
-In that case select `target\uci-diagnostics\ViktorUCI-1.3.0\ViktorUCI-1.3.0.exe` in the GUI
+In that case select `target\uci-diagnostics\ViktorUCI-1.4.0\ViktorUCI-1.4.0.exe` in the GUI
 and keep its entire versioned folder together.

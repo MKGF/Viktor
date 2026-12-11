@@ -11,6 +11,7 @@ import com.desierto.domain.BoardFactory;
 import com.desierto.domain.Cell;
 import com.desierto.domain.Color;
 import com.desierto.domain.MoveGenerator;
+import com.desierto.domain.MoveType;
 import com.desierto.domain.pieces.King;
 import com.desierto.domain.pieces.Queen;
 import java.util.ArrayList;
@@ -39,6 +40,10 @@ class TranspositionTableTest {
     assertEquals(TranspositionTable.Bound.UPPER, table.find(19, 3, 2).bound());
     assertTrue(table.find(19, 3, 2).canCutOff(0, 10));
     assertFalse(table.find(19, 3, 2).canCutOff(-1, 10));
+
+    MoveKey bestMove = new MoveKey(Color.WHITE, Cell.E2, Cell.E4, MoveType.NORMAL, null);
+    table.store(20, 3, 2, 4, 0, 10, bestMove);
+    assertEquals(bestMove, table.find(20).bestMove());
     assertThrows(IllegalArgumentException.class, () -> new TranspositionTable(0));
     assertThrows(IllegalArgumentException.class, () -> new TranspositionTable(3));
   }
@@ -109,5 +114,23 @@ class TranspositionTableTest {
     assertEquals(without.score(), with.score());
     assertEquals(without.depth(), with.depth());
     assertTrue(with.nodes() < without.nodes());
+  }
+
+  @Test
+  void shouldExposeSearchInstrumentation() {
+    SearchResult result = new AlphaBetaSearch(true, true)
+        .findBestMove(Board.standard(), new SearchLimits(4));
+    SearchStatistics statistics = result.statistics();
+
+    assertTrue(statistics.quiescenceNodes() > 0);
+    assertTrue(statistics.transpositionProbes() > 0);
+    assertTrue(statistics.transpositionHits() > 0);
+    assertTrue(statistics.transpositionScoreHits() > 0);
+    assertTrue(statistics.transpositionCutoffs() > 0);
+    assertTrue(statistics.transpositionMoveUses() > 0);
+    assertTrue(statistics.transpositionStores() > 0);
+    assertTrue(statistics.betaCutoffs() > 0);
+    assertTrue(statistics.firstMoveCutoffs() > 0);
+    assertTrue(statistics.firstMoveCutoffs() <= statistics.betaCutoffs());
   }
 }

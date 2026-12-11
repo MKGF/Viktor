@@ -50,7 +50,7 @@ final class QuiescenceSearch {
   private int search(SearchPosition position, Color perspective, int plyFromRoot, int quiescencePly,
       int alpha, int beta, AlphaBetaSearch.SearchContext context) {
     Board board = position.board();
-    context.visitPosition();
+    context.visitQuiescencePosition();
     if (DrawDetector.isDeadByInsufficientMaterial(board)) {
       context.checkTime();
       return 0;

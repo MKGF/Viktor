@@ -69,6 +69,14 @@ integración UCI.
 - [x] Añadir ordenación de movimientos: promociones, capturas, jaques y mejor jugada anterior.
   `AlphaBetaSearch` acepta opcionalmente la clave de una jugada anterior en la raíz;
   el llamador puede proporcionarla a partir de una búsqueda previa.
+- [x] Guardar la mejor jugada en la tabla de transposiciones y probarla primero en nodos
+  interiores, verificando que sigue siendo legal en la posición actual.
+- [x] Activar MVV-LVA por defecto para ordenar capturas. Puede desactivarse en `AlphaBetaSearch`
+  para comparaciones. La primera muestra tuvo tiempos mixtos y no demuestra mejora de fuerza.
+- [x] Añadir métricas de búsqueda por iteración y un conjunto reproducible de posiciones para
+  comparar la búsqueda experimental con el comportamiento base 1.3.0.
+- [x] Añadir un runner de partidas por parejas con la misma apertura, colores invertidos y
+  configuración de profundidad fija.
 - [x] Añadir iterative deepening para profundizar por etapas y respetar un límite de tiempo.
   `IterativeDeepeningSearch.findBestMove(board, limits, timeLimit)` devuelve la última iteración
   completada, reutilizando su mejor jugada en la siguiente. Si no se completa ninguna, lanza
@@ -106,7 +114,9 @@ integración UCI.
   Se muestran cada muestra y las medianas de tiempo y nodos por segundo, además de la versión
   de Java y datos del equipo. Las muestras que agotan el tiempo antes de completar una etapa
   se señalan como `timeout`; los nodos de una búsqueda iterativa incluyen la etapa interrumpida.
-  Las mediciones dependen de la máquina y no son umbrales de test.
+  También informa por iteración de nodos, nodos de quiescence, consultas/aciertos/cortes de la
+  tabla, usos de su mejor jugada y cortes alfa-beta con la primera jugada. Las mediciones dependen
+  de la máquina y no son umbrales de test.
 
 - [x] Perfilar generación y búsqueda y optimizar la detección de ataques sin construir listas
   de piezas para cada comprobación. En Windows, JDK 24.0.2, AMD Family 23 Model 113 y con
@@ -180,8 +190,8 @@ integración UCI.
 
 ## Próximos pasos
 
-1. Afinar la evaluación posicional con posiciones adicionales y mediciones de calidad.
-2. Evaluar la calidad de juego de los libros de aperturas que se utilicen.
+Tras la 1.4.0, ampliar las comparaciones de búsqueda y evaluar por separado *killer moves*,
+*history heuristic* y otras técnicas como SEE, PVS y búsqueda selectiva.
 
 Las mejoras de reglas, rendimiento y UCI pendientes anteriores siguen siendo opcionales y se
 abordarán cuando sean necesarias.
