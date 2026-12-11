@@ -73,18 +73,26 @@ the GUI can configure `OwnBook`, `BookFile` and `SyzygyPath`.
 
 ## Compare search changes
 
-Run the reproducible tactical, defensive, strategic and endgame position suite,
-then paired games with the baseline playing both colors:
+Run the reproducible eight-position tactical, defensive, strategic and endgame
+suite (covering both sides to move in each category), then paired games with the
+baseline playing both colors:
 
 ```powershell
 mvn compile dependency:copy-dependencies "-DincludeScope=runtime"
 java -cp "target\classes;target\dependency\*" com.desierto.benchmark.SearchPositionSuite 3
+java -cp "target\classes;target\dependency\*" com.desierto.benchmark.SearchMoveOrderingBenchmark 3 2 5
 java -cp "target\classes;target\dependency\*" com.desierto.benchmark.SearchMatchBenchmark 20 3 100
 ```
 
+The move-ordering benchmark compares the previous capture order with MVV-LVA at
+the same fixed depth: its baseline disables MVV-LVA, which is enabled by default
+in the engine. It reports per-position scores, nodes and elapsed time, plus
+medians; its arguments are `depth warmups samples`.
+
 The baseline is the 1.3.0 search behavior, reproduced by disabling transposition-table
 move ordering; both players otherwise use the same source, evaluation, quiescence,
-transposition scores, fixed depth and opening (`1. e4 e5 2. Nf3 Nc6`). Each pair
+transposition scores, fixed depth and opening (`1. e4 e5 2. Nf3 Nc6`). Both
+disable MVV-LVA to preserve this isolated comparison. Each pair
 swaps colors. The match command accepts `pairs depth maxPlies`; the maximum-ply
 adjudication prevents unbounded games. Results include the configuration and game
 moves, but small samples are not a reliable playing-strength estimate.

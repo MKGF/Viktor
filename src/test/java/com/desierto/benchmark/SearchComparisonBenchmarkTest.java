@@ -19,14 +19,42 @@ class SearchComparisonBenchmarkTest {
     }
 
     String report = bytes.toString(StandardCharsets.UTF_8);
-    assertTrue(report.contains("suite=search-v1 baseline=1.3.0 experimental=1.4.0 depth=2"));
+    assertTrue(report.contains("suite=search-v2 baseline=1.3.0 experimental=1.4.0 depth=2"));
+    assertTrue(report.contains("mvv_lva=false"));
     for (String category : new String[]{"tactical", "defensive", "strategic", "endgame"}) {
       assertTrue(report.contains("category=" + category));
-      assertTrue(report.contains("baseline_accepted=true"));
-      assertTrue(report.contains("experimental_accepted=true"));
-      assertTrue(report.contains("scores_equal=true"));
+    }
+    var positionReports = report.lines()
+        .filter(line -> line.startsWith("position="))
+        .toList();
+    assertEquals(SearchPositionSuite.positions().size(), positionReports.size());
+    for (String positionReport : positionReports) {
+      assertTrue(positionReport.contains("baseline_accepted=true"), positionReport);
+      assertTrue(positionReport.contains("experimental_accepted=true"), positionReport);
+      assertTrue(positionReport.contains("scores_equal=true"), positionReport);
     }
     assertTrue(report.contains("suite_status=passed"));
+  }
+
+  @Test
+  void shouldBenchmarkMvvLvaWithoutChangingSearchScores() {
+    ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+    try (PrintStream output = new PrintStream(bytes, true, StandardCharsets.UTF_8)) {
+      SearchMoveOrderingBenchmark.run(new SearchMoveOrderingBenchmark.Config(2, 0, 1), output);
+    }
+
+    String report = bytes.toString(StandardCharsets.UTF_8);
+    assertTrue(report.contains("benchmark=move-ordering-v1 depth=2"));
+    var sampleReports = report.lines()
+        .filter(line -> line.startsWith("position=") && line.contains(" sample="))
+        .toList();
+    assertEquals(SearchPositionSuite.positions().size(), sampleReports.size());
+    for (String sampleReport : sampleReports) {
+      assertTrue(sampleReport.contains("baseline_accepted=true"), sampleReport);
+      assertTrue(sampleReport.contains("mvv_lva_accepted=true"), sampleReport);
+      assertTrue(sampleReport.contains("scores_equal=true"), sampleReport);
+    }
+    assertTrue(report.contains("benchmark_status=passed"));
   }
 
   @Test
@@ -52,6 +80,7 @@ class SearchComparisonBenchmarkTest {
     assertEquals(0.5, summary.baselineScoreRate());
     assertTrue(report.contains("baseline_color=white"));
     assertTrue(report.contains("baseline_color=black"));
+    assertTrue(report.contains("mvv_lva=false"));
     assertTrue(report.contains("opening=e2e4 e7e5 g1f3 b8c6"));
     assertTrue(report.contains("summary games=2 baseline_wins=0 draws=2 baseline_losses=0"));
   }

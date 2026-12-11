@@ -71,6 +71,8 @@ integración UCI.
   el llamador puede proporcionarla a partir de una búsqueda previa.
 - [x] Guardar la mejor jugada en la tabla de transposiciones y probarla primero en nodos
   interiores, verificando que sigue siendo legal en la posición actual.
+- [x] Activar MVV-LVA por defecto para ordenar capturas. Puede desactivarse en `AlphaBetaSearch`
+  para comparaciones. La primera muestra tuvo tiempos mixtos y no demuestra mejora de fuerza.
 - [x] Añadir métricas de búsqueda por iteración y un conjunto reproducible de posiciones para
   comparar la búsqueda experimental con el comportamiento base 1.3.0.
 - [x] Añadir un runner de partidas por parejas con la misma apertura, colores invertidos y
@@ -191,10 +193,10 @@ integración UCI.
 La estrategia propuesta para refinar la búsqueda iterativa y medir sus mejoras se describe en
 [Plan de mejora de la búsqueda](docs/plan-mejora-busqueda-1.4.0.md).
 
-1. Ejecutar una muestra amplia de partidas por parejas y valorar su incertidumbre antes de
-   aceptar o descartar mejoras.
-2. Ampliar la comparación a posiciones adicionales u oponentes externos; afinar la evaluación
-   solo si el análisis identifica errores posicionales.
+1. Validar y preparar la entrega de la 1.4.0 con las mejoras ya implementadas: instrumentación,
+   ordenación por jugada de transposición y MVV-LVA, y herramientas de comparación.
+2. Después de la 1.4.0, ampliar las comparaciones y evaluar *killer moves* e *history heuristic*
+   por separado, junto con las demás investigaciones del plan.
 
 Las mejoras de reglas, rendimiento y UCI pendientes anteriores siguen siendo opcionales y se
 abordarán cuando sean necesarias.

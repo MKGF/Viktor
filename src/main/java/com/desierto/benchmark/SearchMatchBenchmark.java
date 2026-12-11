@@ -36,7 +36,7 @@ public final class SearchMatchBenchmark {
     out.printf(Locale.ROOT,
         "timestamp_utc=%s baseline=%s experimental=%s java=%s vm=%s os=%s arch=%s"
             + " cpus=%d depth=%d time_control=fixed_depth max_plies=%d pairs=%d"
-            + " quiescence=true transpositions=true"
+            + " quiescence=true transpositions=true mvv_lva=false"
             + " opening=%s adjudication=threefold,50-move,75-move,insufficient-material,max-plies%n",
         Instant.now(), BASELINE + "-behavior", EngineInfo.name(),
         System.getProperty("java.version"),
@@ -84,8 +84,8 @@ public final class SearchMatchBenchmark {
           MoveNotation.find(move, generator.generateLegalMoves(board, board.getSideToMove()))
               .orElseThrow(() -> new IllegalStateException("Invalid match opening move: " + move)));
     }
-    AlphaBetaSearch baseline = new AlphaBetaSearch(true, true, false);
-    AlphaBetaSearch experimental = new AlphaBetaSearch(true, true, true);
+    AlphaBetaSearch baseline = new AlphaBetaSearch(true, true, false, false);
+    AlphaBetaSearch experimental = new AlphaBetaSearch(true, true, true, false);
     List<String> movesPlayed = new ArrayList<>(OPENING);
     while (movesPlayed.size() < config.maxPlies()) {
       List<LegalMove> legalMoves = generator.generateLegalMoveApplications(board,

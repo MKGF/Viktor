@@ -40,8 +40,14 @@ public final class AlphaBetaSearch implements SearchAlgorithm {
 
   public AlphaBetaSearch(boolean quiescenceEnabled, boolean transpositionsEnabled,
       boolean transpositionMoveOrderingEnabled) {
-    this(new StandardPositionEvaluator(), new MoveGenerator(), new TacticalMoveOrderingStrategy(),
-        quiescenceEnabled, transpositionsEnabled, transpositionMoveOrderingEnabled);
+    this(quiescenceEnabled, transpositionsEnabled, transpositionMoveOrderingEnabled, true);
+  }
+
+  public AlphaBetaSearch(boolean quiescenceEnabled, boolean transpositionsEnabled,
+      boolean transpositionMoveOrderingEnabled, boolean mvvLvaEnabled) {
+    this(new StandardPositionEvaluator(), new MoveGenerator(),
+        new TacticalMoveOrderingStrategy(mvvLvaEnabled), quiescenceEnabled,
+        transpositionsEnabled, transpositionMoveOrderingEnabled);
   }
 
   AlphaBetaSearch(PositionEvaluator evaluator, MoveGenerator moveGenerator) {
